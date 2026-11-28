@@ -1,5 +1,7 @@
 import { analyticsSchema } from '@/lib/analytics';
 import { analyticsEnvironment, NO_STORE, publicRefs, registeredRef } from '@/lib/analytics-server';
+import { JsonInputError, limitedJson, sameOrigin } from '@/lib/http-security';
+import { ingestionRejection } from '@/lib/ingestion-limit';
 export const dynamic = 'force-dynamic';
 export async function GET() {
   const db=analyticsEnvironment().ANALYTICS_DB;
@@ -8,28 +10,14 @@ export async function GET() {
 }
 export async function POST(request: Request) {
   const response = (body: unknown, status: number) => Response.json(body, {status, headers: NO_STORE});
-  let sameOrigin = false;
-  try { const origin = new URL(request.headers.get('origin') || '');
-    sameOrigin = ['http:', 'https:'].includes(origin.protocol) && origin.host === request.headers.get('host');
-  } catch {}
-  // OpenNext can reconstruct an internal URL; validate against the HTTP Host, not that URL.
-  if (!sameOrigin) return response({error:'Invalid origin'},403);
-  if (!request.headers.get('content-type')?.startsWith('application/json')) return response({error:'Invalid content type'},415);
-  // Bound the stream, including chunked requests with no Content-Length.
-  const reader = request.body?.getReader(); if (!reader) return response({error:'Invalid body'},400);
-  let raw = ''; let bytes = 0; const decoder = new TextDecoder();
+  if (!sameOrigin(request)) return response({error:'Invalid origin'},403);
   try {
-    while (true) { const part = await reader.read(); if (part.done) break; bytes += part.value.byteLength;
-      if (bytes > 1024) { await reader.cancel(); return response({error:'Too large'},413); }
-      raw += decoder.decode(part.value, {stream:true});
-    }
-    raw += decoder.decode();
-    let data: unknown;
-    try { data = JSON.parse(raw); } catch { return response({error:'Invalid event'},400); }
-    const parsed = analyticsSchema.safeParse(data);
+    const parsed = analyticsSchema.safeParse(await limitedJson(request));
     if (!parsed.success) return response({error:'Invalid event'},400);
-    const db = analyticsEnvironment().ANALYTICS_DB;
+    const { ANALYTICS_DB: db, INGESTION_LIMITER } = analyticsEnvironment();
     if (!db) return response({enabled:false},503);
+    const rejection = await ingestionRejection(request, INGESTION_LIMITER, 'analytics');
+    if (rejection) return rejection;
     const p = parsed.data;
     const ref = await registeredRef(db,p.ref);
     const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.id));
@@ -40,5 +28,8 @@ export async function POST(request: Request) {
       WHERE analytics_journeys.mode = excluded.mode AND analytics_journeys.ref = excluded.ref`)
       .bind(id,p.mode,ref,p.mask).run();
     return response({accepted:true},200);
-  } catch { return response({error:'Measurement unavailable'},503); }
+  } catch (error) {
+    if (error instanceof JsonInputError) return response({error:'Invalid event'},error.status);
+    return response({error:'Measurement unavailable'},503);
+  }
 }
