@@ -7,15 +7,23 @@ test('public origin is pinned even behind an internal proxy and HTTP is not equi
   const previous = process.env.APP_PUBLIC_ORIGIN;
   process.env.APP_PUBLIC_ORIGIN = 'https://app.example';
   try {
-    const req = (origin: string) => new Request('http://localhost/api/progress', { headers: { origin, host: 'localhost' } });
+    const req = (origin: string, site?: string) => new Request('http://localhost/api/progress', { headers: { origin, host: 'localhost', ...(site ? {'sec-fetch-site':site} : {}) } });
     assert.equal(appOrigin(req('https://app.example')), 'https://app.example');
     assert.equal(sameOrigin(req('https://app.example')), true);
     assert.equal(sameOrigin(req('http://app.example')), false);
+    assert.equal(sameOrigin(req('https://app.example','same-origin')), true);
+    assert.equal(sameOrigin(req('https://app.example','cross-site')), false);
     assert.equal(sameOrigin(req('http://localhost')), false);
   } finally {
     if (previous === undefined) delete process.env.APP_PUBLIC_ORIGIN;
     else process.env.APP_PUBLIC_ORIGIN = previous;
   }
+});
+
+test('loopback development works with a wildcard bind, without trusting arbitrary hosts', () => {
+  const req = (host: string) => new Request('http://0.0.0.0:3000/api/progress', { headers: { host } });
+  assert.equal(appOrigin(req('127.0.0.1:3000')), 'http://127.0.0.1:3000');
+  assert.equal(appOrigin(req('app.example')), null);
 });
 
 test('JSON accepts UTF-8 within budget and limits chunked input by bytes', async () => {

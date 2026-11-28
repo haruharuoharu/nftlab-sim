@@ -33,15 +33,15 @@ try {
   assert.equal(get.status, 200);
   assert.equal(get.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await get.json(), { storage: 'browser', progress: null });
-  const put = (requestOrigin: string) => fetch(`${origin}/api/progress?namespace=devnet`, {
-    method: 'PUT', headers: { Origin: requestOrigin, 'Content-Type': 'application/json' },
+  const put = (requestOrigin: string, site = 'same-origin') => fetch(`${origin}/api/progress?namespace=devnet`, {
+    method: 'PUT', headers: { Origin: requestOrigin, 'Sec-Fetch-Site': site, 'Content-Type': 'application/json' },
     body: JSON.stringify(freshProgress()), signal: AbortSignal.timeout(10_000),
   });
   const saved = await put(origin);
   assert.equal(saved.status, 200);
   assert.deepEqual(await saved.json(), { storage: 'browser' });
   assert.equal((await put('https://other.example')).status, 403);
-  assert.equal((await put(origin.replace('http:', 'https:'))).status, 403);
+  assert.equal((await put(origin, 'cross-site')).status, 403, 'Worker must reject cross-site browser writes');
   console.log('成功: Workers上の保存API・Origin検査・ローカル.envの除外を確認しました。Devnetへの送信はありません。');
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Cloudflare確認に失敗しました。');

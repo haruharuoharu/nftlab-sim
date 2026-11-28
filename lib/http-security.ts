@@ -2,26 +2,29 @@
 export function appOrigin(request: Request): string | null {
   const configured = process.env.APP_PUBLIC_ORIGIN || process.env.NEXT_PUBLIC_APP_URL;
   try {
-    const url = configured ? new URL(configured) : new URL(request.url);
+    let url = configured ? new URL(configured) : new URL(request.url);
     const loopback = ['localhost', '127.0.0.1', '[::1]'];
-    if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback.includes(url.hostname))) return null;
     if (configured) {
       if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null;
     } else {
-      // Next may normalize 127.0.0.1 to localhost. Preserve the incoming
-      // authority only for unconfigured local previews.
-      if (!loopback.includes(url.hostname)) return null;
+      // Next may report its wildcard listen address or normalize loopback IPs.
+      // Use Host only for local previews and only if it is itself loopback.
       const host = request.headers.get('host');
-      if (host) {
+      if (host && [...loopback, '0.0.0.0', '[::]'].includes(url.hostname)) {
         if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(host)) return null;
-        return new URL(url.protocol + '//' + host).origin;
+        url = new URL(url.protocol + '//' + host);
       }
+      if (!loopback.includes(url.hostname)) return null;
     }
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.includes(url.hostname))) return null;
     return url.origin;
   } catch { return null; }
 }
 
 export function sameOrigin(request: Request): boolean {
+  // Browsers attach Fetch Metadata that page scripts cannot override.
+  const site = request.headers.get('sec-fetch-site');
+  if (site !== null && site !== 'same-origin') return false;
   const origin = appOrigin(request);
   return origin !== null && request.headers.get('origin') === origin;
 }
