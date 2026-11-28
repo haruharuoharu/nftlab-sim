@@ -10,9 +10,9 @@ Next.js 16の既存アプリをOpenNextでWorkers用にビルドします。PC�
 
 - `nftlab-sim` というWorkerを `workers.dev` のHTTPS URLで公開します。
 - 画面、`/api/metadata/*`、800×800の `/nft-card.png`、保存APIを同じoriginで提供します。
-- 進捗はブラウザ内に保存します。この公開構成ではPostgreSQL、R2、D1の作成や設定は不要です。
+- 進捗はブラウザ内に保存します。PostgreSQLとR2は使いません。計測・任意の感想のための既存D1は引き続き使います。
 - Devnet RPCと検証済みAnchor Program IDは `wrangler.json` に公開値として固定しています。公開アプリも初期表示は練習モードです。
-- NFTのメタデータURIはアクセス中の公開originから生成します。画像もリクエストのoriginを使用するため、初回公開前にURLを調べたり `.env.local` を書き換えたりする必要はありません。
+- NFTのメタデータURIはアクセス中の公開originから生成します。メタデータが返す画像・サイトURLと更新APIの送信元検査には `APP_PUBLIC_ORIGIN` を使います。公開URLを変更する場合は、新URLのHTTPS originをWorker設定に入れてからビルドします。
 
 `build:cloudflare` はWorkerの設定をビルド時にも使用します。PCの `.env.local` にあるlocalhost URLやDB設定で公開設定を上書きしません。OpenNextが生成するローカル環境変数のモジュールも空にしてからアップロードします。PCの環境変数ファイル自体は変更しません。
 
@@ -74,10 +74,11 @@ npm run dry-run:cloudflare
 手動でWorkersの画面を確認する場合:
 
 ```sh
-npm run preview:cloudflare
+npm run build:cloudflare
+npx wrangler dev --local --ip 127.0.0.1 --port 8787 --var APP_PUBLIC_ORIGIN:http://127.0.0.1:8787
 ```
 
-通常のNode.js開発環境に戻る場合はプレビューをCtrl+Cで停止し、`npm run dev` を実行します。Node.js版の任意PostgreSQL同期も引き続き利用できます。
+プレビューは `http://127.0.0.1:8787` で開きます。通常のNode.js開発環境に戻る場合はプレビューをCtrl+Cで停止し、`npm run dev` を実行します。Node.js版の任意PostgreSQL同期も引き続き利用できます。
 
 ## 設定・依存の参考
 

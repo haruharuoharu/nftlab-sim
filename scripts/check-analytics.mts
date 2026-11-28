@@ -3,13 +3,14 @@ import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {spawn,spawnSync} from 'node:child_process';
 import {actionBit, CERTIFICATE, LESSONS} from '../lib/analytics';
 const configPath='.analytics-local.json';
+const origin='http://127.0.0.1:8790';
 const config=JSON.parse(readFileSync('wrangler.json','utf8'));
 config.d1_databases=[{binding:'ANALYTICS_DB',database_name:'nftlab-analytics-test',database_id:'00000000-0000-0000-0000-000000000001'}];
-config.vars={...config.vars,ANALYTICS_REPORT_TOKEN:'local-test-only-not-a-production-secret'};
+config.ratelimits[0].simple.limit=3;
+config.vars={...config.vars,ANALYTICS_REPORT_TOKEN:'local-test-only-not-a-production-secret',APP_PUBLIC_ORIGIN:origin};
 writeFileSync(configPath,JSON.stringify(config));
 const cli='node_modules/wrangler/bin/wrangler.js';
 let server:ReturnType<typeof spawn>|undefined;let logs='';
-const origin='http://127.0.0.1:8790';
 try{
  const migration=spawnSync(process.execPath,[cli,'d1','execute','ANALYTICS_DB','--local','--config',configPath,'--command',`DROP TABLE IF EXISTS analytics_journeys; DROP TABLE IF EXISTS communities; DROP TABLE IF EXISTS learning_feedback; ${readFileSync('migrations/0001_analytics.sql','utf8')+readFileSync('migrations/0002_community_feedback.sql','utf8')}`],{encoding:'utf8',timeout:30000,env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
  assert.equal(migration.status,0,migration.stderr);
@@ -26,6 +27,9 @@ try{
  assert.equal((await post(event)).status,200);
  const completed={...event,mask:1|2|LESSONS|CERTIFICATE|actionBit('ticket','mint')};
  assert.equal((await post(completed)).status,200);assert.equal((await post(completed)).status,200);
+ const throttled=await post({...event,id:crypto.randomUUID()});
+ assert.equal(throttled.status,429);
+ assert.equal(throttled.headers.get('retry-after'),'60');
  assert.equal((await fetch(origin+'/api/analytics/report')).status,401);
  const headers={Authorization:'Bearer local-test-only-not-a-production-secret'};
  assert.equal((await fetch(origin+'/api/analytics/report?from=2026-02-30',{headers})).status,400);

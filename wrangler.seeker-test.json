@@ -12,6 +12,7 @@
   },
   "vars": {
     "DATABASE_URL": "",
+    "APP_PUBLIC_ORIGIN": "https://nftlab-sim-seeker-test.haruharuoharu.workers.dev",
     "NEXT_PUBLIC_APP_URL": "https://nftlab-sim-seeker-test.haruharuoharu.workers.dev",
     "NEXT_PUBLIC_SOLANA_RPC_URL": "https://api.devnet.solana.com",
     "NEXT_PUBLIC_ANCHOR_PROGRAM_ID": "BUdXZQwEUkSkQve9wmdzGG4kkz8ViGmvnJ1b2EDAviwR",
