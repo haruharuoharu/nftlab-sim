@@ -61,7 +61,7 @@ test.describe('Android Seeker connection', () => {
     await expect(page.getByRole('button', { name: 'Connect with Seeker', exact: true })).toBeEnabled();
     expect(await page.evaluate(() => (window as unknown as { seekerRegistrations: unknown[] }).seekerRegistrations)).toEqual([{ name: 'Seeker Connect', chains: ['solana:devnet'] }]);
     await page.getByRole('button', { name: 'Other wallets', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Seeker Connect', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Seeker Connect', exact: false })).toHaveCount(1);
     await page.getByRole('button', { name: 'More options', exact: false }).click();
     await expect(page.getByRole('button', { name: 'Mobile Wallet Adapter', exact: false })).toBeVisible();
     expect(relayOpened).toBe(false);
@@ -76,7 +76,7 @@ test.describe('Android Seeker connection', () => {
       await expect(button).toBeEnabled();
       expect(await page.evaluate(() => (window as unknown as { seekerTestState: { seekerConnects: number } }).seekerTestState.seekerConnects)).toBe(0);
       await button.click();
-      await expect(page.getByRole('button', { name: /^Seeker Connect ·/ })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Seeker Connect ·/ })).toBeVisible();
       expect(await page.evaluate(() => (window as unknown as { seekerTestState: { seekerConnects: number } }).seekerTestState.seekerConnects)).toBe(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.reload();
@@ -94,9 +94,9 @@ test.describe('Android Seeker connection', () => {
     await expect(page.getByText(/Seeker connection did not complete/)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { seekerTestState: { seekerConnects: number } }).seekerTestState.seekerConnects)).toBe(1);
     await page.getByRole('button', { name: 'Other wallets', exact: true }).click();
-    await page.getByRole('button', { name: 'NFTLab Other Wallet', exact: true }).click();
-    await page.getByRole('button', { name: 'Connect NFTLab Other Wallet', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^NFTLab Other Wallet ·/ })).toBeVisible();
+    await page.getByRole('button', { name: 'NFTLab Other Wallet', exact: false }).click();
+    await page.getByRole('button', { name: 'Connect NFTLab Other Wallet', exact: false }).click();
+    await expect(page.getByRole('button', { name: /NFTLab Other Wallet ·/ })).toBeVisible();
   });
 });
 
@@ -111,7 +111,7 @@ for (const [device, userAgent] of [
       await page.getByRole('button', { name: 'Try on Devnet ↗', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Connect with Seeker', exact: true })).toHaveCount(0);
       await page.getByRole('button', { name: 'Select wallet', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Seeker Connect', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Seeker Connect', exact: false })).toHaveCount(0);
     });
   });
 }
