@@ -16,7 +16,7 @@ import BasicsGuide from './basics-guide';
 import HelpGuide from './help-guide';
 import Feedback from './feedback';
 import { useAnalytics } from './measurement';
-const WalletButton=dynamic(()=>import('@solana/wallet-adapter-react-ui').then(m=>m.WalletMultiButton),{ssr:false});
+const WalletControls=dynamic(()=>import('./wallet-controls'),{ssr:false});
 const stages={locked:'クイズに挑戦',ready:'発行できます',minted:'発行済み',transferred:'譲渡済み',redeemed:'体験完了'};
 export default function Lab(){
  const {locale,setLocale,t}=useLanguage();
@@ -87,7 +87,7 @@ export default function Lab(){
 
  function reset(){if(busy||chainBlocked||!window.confirm(t('このモードの学習進捗をリセットしますか？Devnet上のNFTは削除されません。')))return;measurement.reset();setProgress(freshProgress());select(0);}
  return <main>
- <header><a className="brand" href="/" aria-label={t("NFTLab Sim ホーム")}><span className="brand-icon">⬡</span><strong>NFTLab <span>Sim</span></strong></a><div className="header-tools"><a className="help-link" href="#help">{locale==='en'?'Help':'使い方・困ったとき'}</a><div className="language-toggle" role="group" aria-label="Language / 言語"><button lang="ja" aria-pressed={locale==='ja'} onClick={()=>setLocale('ja')}>日本語</button><button lang="en" aria-pressed={locale==='en'} onClick={()=>setLocale('en')}>English</button></div><span className="network"><i/> {mode==='demo'?'SIMULATION':'SOLANA DEVNET'}</span>{mode==='devnet'&&<WalletButton>{wallet.connecting?t("接続中…"):wallet.disconnecting?t("切断中…"):wallet.connected&&wallet.publicKey?`${wallet.wallet?.adapter.name ?? 'Wallet'} · ${wallet.publicKey.toBase58().slice(0,4)}…${wallet.publicKey.toBase58().slice(-4)}`:wallet.wallet?locale==='en'?`Connect ${wallet.wallet.adapter.name}`:`${wallet.wallet.adapter.name}を接続`:t("ウォレットを選択")}</WalletButton>}</div></header>
+ <header><a className="brand" href="/" aria-label={t("NFTLab Sim ホーム")}><span className="brand-icon">⬡</span><strong>NFTLab <span>Sim</span></strong></a><div className="header-tools"><a className="help-link" href="#help">{locale==='en'?'Help':'使い方・困ったとき'}</a><div className="language-toggle" role="group" aria-label="Language / 言語"><button lang="ja" aria-pressed={locale==='ja'} onClick={()=>setLocale('ja')}>日本語</button><button lang="en" aria-pressed={locale==='en'} onClick={()=>setLocale('en')}>English</button></div><span className="network"><i/> {mode==='demo'?'SIMULATION':'SOLANA DEVNET'}</span>{mode==='devnet'&&<WalletControls/>}</div></header>
  <section className="hero"><div><p className="eyebrow">THE NFT PRACTICE LAB</p><h1>{locale==='en'?<>From knowing<br/>to <em>doing</em></>:<>知るだけから、<br/><em>使える</em>へ</>}</h1><p className="hero-copy">{t("デジタルのチケットを、つくる・渡す・使う。")}<br/>{t("まずは無料で、ウォレットなしの練習から。")}</p><a className="basics-skip" href="#mode-title">{t("練習へ進む ↓")}</a></div><div className="hero-art" aria-hidden="true"><div className="orb">◈</div><span className="art-caption">LEARN. MINT. TRANSFER. REDEEM.</span><span className="art-tag">SANDBOX / 001</span></div></section>
 
  <BasicsGuide/>

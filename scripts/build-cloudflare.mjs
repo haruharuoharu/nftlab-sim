@@ -3,11 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const config = JSON.parse(readFileSync(new URL('wrangler.json', root), 'utf8'));
+const configFile = process.argv.includes('--seeker-test') ? 'wrangler.seeker-test.json' : 'wrangler.json';
+const config = JSON.parse(readFileSync(new URL(configFile, root), 'utf8'));
 // Public build values and browser-only storage must match the deployed Worker.
 // In particular, a PC's localhost URL or PostgreSQL settings must not take precedence.
 const result = spawnSync(process.execPath, [
-  fileURLToPath(new URL('node_modules/@opennextjs/cloudflare/dist/cli/index.js', root)), 'build',
+  fileURLToPath(new URL('node_modules/@opennextjs/cloudflare/dist/cli/index.js', root)), 'build', '--config', configFile,
 ], { cwd: fileURLToPath(root), stdio: 'inherit', env: { ...process.env, ...config.vars } });
 if (result.error || result.status !== 0) {
   console.error('Cloudflare用ビルドに失敗しました。');

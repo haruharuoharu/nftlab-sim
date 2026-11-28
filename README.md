@@ -35,6 +35,10 @@ The product stays venue-agnostic: each operator can adapt the wording, learning 
 
 The header's Help link opens the Japanese/English “How to use & troubleshooting” section. It covers getting started, test SOL and faucet limits, interrupted wallet approvals and pending transaction recovery, Explorer display errors, browser storage, and self-reported certificates. Explorer private-window troubleshooting applies to the external Explorer link; learners keep their original browser for saved progress.
 
+## Seeker Connect (optional)
+
+Seeker users can opt into a direct Wallet Standard connection in the Devnet view. The production Cloudflare configuration enables it for Devnet. Desktop/iOS keep the ordinary wallet flow. See [configuration and device test checklist](docs/seeker-connect.md).
+
 ## Features (MVP)
 
 - Quiz gates unlocking sandbox scenarios step by step
