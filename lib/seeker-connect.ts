@@ -4,7 +4,7 @@ export const SEEKER_WALLET_NAME = 'Seeker Connect';
 export const seekerConnectConfig = {
   identity: {
     name: 'NFTLab Sim',
-    uri: 'https://nftlab-sim.haruharuoharu.workers.dev/',
+    uri: process.env.NEXT_PUBLIC_APP_URL || 'https://nftlab-sim.haruharuoharu.workers.dev/',
     icon: '/logo.svg',
   },
   relayDomain: 'relay.solanamobile.com',

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nftlab-sim-seeker-test",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-04",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "DATABASE_URL": "",
+    "NEXT_PUBLIC_APP_URL": "https://nftlab-sim-seeker-test.haruharuoharu.workers.dev",
+    "NEXT_PUBLIC_SOLANA_RPC_URL": "https://api.devnet.solana.com",
+    "NEXT_PUBLIC_ANCHOR_PROGRAM_ID": "BUdXZQwEUkSkQve9wmdzGG4kkz8ViGmvnJ1b2EDAviwR",
+    "NEXT_PUBLIC_SEEKER_CONNECT_ENABLED": "true"
+  }
+}

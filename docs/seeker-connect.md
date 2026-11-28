@@ -9,7 +9,19 @@ The operator must review and agree to the Solana Mobile relay terms before using
 - Official setup and relay requirement: <https://docs.solanamobile.com/solana-mobile-stack/seeker-connect-quickstart>
 - Source: <https://github.com/solana-mobile/seeker-connect>
 
-The feature is **disabled by default**. After agreement:
+The feature is **disabled on the production Worker by default**. After agreement, start with the isolated HTTPS test Worker. From this branch (no merge required):
+
+```sh
+npm ci
+npx wrangler whoami
+npm run deploy:seeker-test
+```
+
+If `wrangler whoami` reports that you are not authenticated, run `npx wrangler login` on your own PC and select the Cloudflare account that owns `haruharuoharu.workers.dev`. The deployment prints a URL; the expected URL is <https://nftlab-sim-seeker-test.haruharuoharu.workers.dev/>. Open it in Chrome on Seeker. The test Worker uses its own URL for wallet approval and NFT metadata. It has no production analytics/D1 binding or PostgreSQL URL. Progress is saved separately in the browser because the test URL has a different origin. Do not use `npm run deploy:cloudflare` for this test.
+
+For a deployment dry run, run `npm run build:seeker-test`, followed by `npx wrangler deploy --config wrangler.seeker-test.json --dry-run`. To end the real-device test, the account owner can delete the `nftlab-sim-seeker-test` Worker once its URL is no longer needed; deleting it does not remove any Devnet NFTs minted during the test.
+
+After device acceptance, production activation is a separate step:
 
 1. For Cloudflare, change `wrangler.json` → `vars.NEXT_PUBLIC_SEEKER_CONNECT_ENABLED` from `"false"` to `"true"`.
 2. Build and deploy using the existing `npm run deploy:cloudflare` procedure. Changing only a runtime variable is insufficient: Next.js inlines `NEXT_PUBLIC_*` values when building. The Cloudflare build takes these values from `wrangler.json`, overriding local environment files.
@@ -22,7 +34,7 @@ The SDK configuration is in `lib/seeker-connect.ts`:
 | Setting | Value |
 |---|---|
 | `identity.name` | `NFTLab Sim` |
-| `identity.uri` | `https://nftlab-sim.haruharuoharu.workers.dev/` |
+| `identity.uri` | Build-time `NEXT_PUBLIC_APP_URL` (test Worker URL for the test build), otherwise `https://nftlab-sim.haruharuoharu.workers.dev/` |
 | `identity.icon` | `/logo.svg` |
 | `relayDomain` | `relay.solanamobile.com` |
 | `chain` | `solana:devnet` (explicit; SDK default is Mainnet) |
