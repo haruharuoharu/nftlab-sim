@@ -37,7 +37,7 @@ The header's Help link opens the Japanese/English “How to use & troubleshootin
 
 ## Seeker Connect (optional)
 
-Seeker users can opt into a direct Wallet Standard connection in the Devnet view. It is disabled until the operator agrees to the relay terms and enables the build-time flag. Desktop/iOS keep the ordinary wallet flow. See [configuration and device test checklist](docs/seeker-connect.md).
+Seeker users can opt into a direct Wallet Standard connection in the Devnet view. The production Cloudflare configuration enables it for Devnet. Desktop/iOS keep the ordinary wallet flow. See [configuration and device test checklist](docs/seeker-connect.md).
 
 ## Features (MVP)
 

@@ -4,12 +4,12 @@ NFTLab Sim registers `@solana-mobile/seeker-connect-wallet-standard` **0.2.0** a
 
 ## Enable after the operator agrees to the relay terms
 
-The operator must review and agree to the Solana Mobile relay terms before using `relay.solanamobile.com`. This PR does not accept terms or deploy anything. The feature flag is a display/registration switch, not a record of legal acceptance.
+The operator must review and agree to the Solana Mobile relay terms before using `relay.solanamobile.com`. The feature flag controls display and registration; it does not record acceptance.
 
 - Official setup and relay requirement: <https://docs.solanamobile.com/solana-mobile-stack/seeker-connect-quickstart>
 - Source: <https://github.com/solana-mobile/seeker-connect>
 
-The feature is **disabled on the production Worker by default**. After agreement, start with the isolated HTTPS test Worker. From this branch (no merge required):
+For real-device testing away from production, use the isolated HTTPS test Worker:
 
 ```sh
 npm ci
@@ -21,11 +21,9 @@ If `wrangler whoami` reports that you are not authenticated, run `npx wrangler l
 
 For a deployment dry run, run `npm run build:seeker-test`, followed by `npx wrangler deploy --config wrangler.seeker-test.json --dry-run`. To end the real-device test, the account owner can delete the `nftlab-sim-seeker-test` Worker once its URL is no longer needed; deleting it does not remove any Devnet NFTs minted during the test.
 
-After device acceptance, production activation is a separate step:
+The production Cloudflare configuration sets `vars.NEXT_PUBLIC_SEEKER_CONNECT_ENABLED` to `"true"`. Publish it from the approved release commit with `npm run deploy:cloudflare`. Next.js inlines `NEXT_PUBLIC_*` values at build time, so changing a runtime variable alone does not activate or disable the feature.
 
-1. For Cloudflare, change `wrangler.json` → `vars.NEXT_PUBLIC_SEEKER_CONNECT_ENABLED` from `"false"` to `"true"`.
-2. Build and deploy using the existing `npm run deploy:cloudflare` procedure. Changing only a runtime variable is insufficient: Next.js inlines `NEXT_PUBLIC_*` values when building. The Cloudflare build takes these values from `wrangler.json`, overriding local environment files.
-3. To disable, set the flag to `"false"` and rebuild/redeploy. The ordinary wallet path remains available.
+After deployment, open the production site in Chrome on Seeker, switch to Devnet, and confirm the connection request shows the production site. On desktop, confirm the ordinary wallet picker is available. To disable Seeker Connect, set the flag to `"false"` in `wrangler.json` and rebuild/redeploy.
 
 For a local Next.js preview, set `NEXT_PUBLIC_SEEKER_CONNECT_ENABLED=true` in the build/start environment instead. This is suitable for mocked UI tests. Real Seeker verification must use an HTTPS deployment reachable from the phone.
 
@@ -81,4 +79,4 @@ Record phone/browser/wallet versions, language, and outcome. Use test assets onl
 3. Change wallets, reject an approval, reload, and recover a pending transaction. Verify the existing behavior and no automatic transaction retry.
 4. Check Japanese/English and narrow viewport layouts. With the flag disabled, confirm Android also retains the original wallet choice and no Seeker SDK registration occurs.
 
-Real-device acceptance and production activation remain operator steps; this PR does not claim they are complete.
+Use this checklist for retesting wallet behavior on the release URL.
